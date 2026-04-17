@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrowSave 🌱 — Grow Your Savings</title>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --green:       #2D6A4F;
+  --dark-green:  #1B4332;
+  --bright-green:#52B788;
+  --light-green: #95D5B2;
+  --gold:        #F4A261;
+  --cream:       #FEFAE0;
+  --red:         #E76F51;
+  --brown:       #6B4226;
+  --text:        #2C2C2C;
+  --text-light:  #7A7060;
+  --card-bg:     #FFFEF5;
+  --border:      #E5DCC8;
+  --radius:      16px;
+  --shadow:      0 4px 24px rgba(45,106,79,0.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--cream);color:var(--text);min-height:100vh;font-size:16px;line-height:1.6}
+
+/* ── WELCOME ── */
+#welcome-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:2rem;text-align:center;background:linear-gradient(160deg,#D8F3DC 0%,#FEFAE0 60%)}
+.welcome-logo{font-size:5rem;margin-bottom:1rem;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.welcome-title{font-size:2.8rem;font-weight:900;color:var(--green);letter-spacing:-1px;margin-bottom:.4rem}
+.welcome-sub{font-size:1.05rem;color:var(--text-light);max-width:380px;margin:0 auto 2.5rem}
+.welcome-btns{display:flex;flex-direction:column;gap:.9rem;width:100%;max-width:300px}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;padding:.7rem 1.4rem;border-radius:12px;font-size:1rem;font-weight:700;border:none;cursor:pointer;transition:all .18s ease;font-family:inherit}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:var(--green);color:#fff;box-shadow:0 4px 16px rgba(45,106,79,.28)}
+.btn-primary:hover{background:var(--dark-green);box-shadow:0 6px 20px rgba(45,106,79,.38)}
+.btn-secondary{background:var(--card-bg);color:var(--green);border:2px solid var(--green)}
+.btn-secondary:hover{background:var(--green);color:#fff}
+.btn-sm{padding:.38rem .8rem;font-size:.85rem;border-radius:8px}
+.btn-icon{background:none;border:none;cursor:pointer;padding:.3rem .4rem;border-radius:6px;font-size:1rem;transition:background .15s;font-family:inherit}
+.btn-icon:hover{background:rgba(0,0,0,.07)}
+.btn-link{background:none;border:1px solid var(--border);color:var(--text-light);cursor:pointer;font-size:.83rem;padding:.3rem .65rem;border-radius:8px;font-family:inherit;transition:all .15s;white-space:nowrap}
+.btn-link:hover{background:var(--border)}
+.btn-link.danger{color:var(--red);border-color:rgba(231,111,81,.35)}
+.btn-link.danger:hover{background:rgba(231,111,81,.1)}
+
+/* ── HEADER ── */
+#app-header{position:sticky;top:0;z-index:100;background:var(--green);color:#fff;padding:.7rem 1.5rem;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.header-logo{display:flex;align-items:center;gap:.5rem;font-size:1.25rem;font-weight:900;letter-spacing:-.3px}
+.header-actions{display:flex;align-items:center;gap:.6rem}
+.btn-hdr{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);padding:.4rem .85rem;border-radius:9px;font-size:.88rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:.35rem;transition:background .15s;font-family:inherit}
+.btn-hdr:hover{background:rgba(255,255,255,.26)}
+.unsaved-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);display:none;box-shadow:0 0 8px var(--gold);animation:pulse 1.4s infinite}
+.unsaved-dot.on{display:block}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ── TABS ── */
+#tab-nav{background:var(--card-bg);border-bottom:2px solid var(--border);display:flex;padding:0 1rem;position:sticky;top:52px;z-index:90;overflow-x:auto}
+.tab-btn{padding:.85rem 1.1rem;border:none;background:none;cursor:pointer;font-size:.92rem;font-weight:700;color:var(--text-light);border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .18s;white-space:nowrap;display:flex;align-items:center;gap:.35rem;font-family:inherit}
+.tab-btn.active{color:var(--green);border-bottom-color:var(--green)}
+.tab-btn:hover{color:var(--green)}
+
+/* ── PANELS ── */
+.panel{display:none;padding:1.4rem;max-width:1200px;margin:0 auto}
+.panel.active{display:block}
+
+/* ── CARDS ── */
+.card{background:var(--card-bg);border-radius:var(--radius);padding:1.4rem;box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:1.4rem}
+.card-title{font-size:1.05rem;font-weight:800;color:var(--green);margin-bottom:1rem;display:flex;align-items:center;gap:.45rem}
+.sec-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+
+/* ── FORMS ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:580px){.form-grid{grid-template-columns:1fr}}
+.fg{display:flex;flex-direction:column;gap:.38rem}
+.fg.full{grid-column:1/-1}
+label{font-size:.87rem;font-weight:700;color:var(--text-light)}
+input[type=text],input[type=number],input[type=date],select,textarea{padding:.6rem .85rem;border:2px solid var(--border);border-radius:10px;font-size:1rem;background:#fff;color:var(--text);transition:border-color .15s;font-family:inherit;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green)}
+textarea{resize:vertical;min-height:58px}
+.currency-row{display:flex;gap:.5rem}
+.currency-row select{flex:1}
+.currency-row input{flex:0 0 64px;width:64px}
+
+/* ── MILESTONE EDITOR ── */
+.ms-row{display:flex;align-items:center;gap:.5rem;padding:.45rem .7rem;background:var(--cream);border-radius:8px;margin-bottom:.4rem}
+.ms-row input[type=number]{width:64px;flex:0 0 64px}
+.ms-row input[type=text]{flex:1}
+
+/* ── DASHBOARD LAYOUT ── */
+#dash-main{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;align-items:start}
+@media(max-width:768px){#dash-main{grid-template-columns:1fr}}
+
+/* ── TREE ── */
+#tree-card{background:var(--card-bg);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);padding:1.4rem;text-align:center}
+#tree-wrap{width:100%;max-width:260px;margin:0 auto;transition:filter .5s}
+#tree-wrap.grow{animation:tGrow .75s cubic-bezier(.34,1.56,.64,1)}
+@keyframes tGrow{0%{transform:scale(.9)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+#thirsty-msg{display:none;background:#FFF0ED;border:2px solid var(--red);border-radius:11px;padding:.65rem .9rem;margin-top:.9rem;color:var(--red);font-weight:700;font-size:.88rem;line-height:1.4}
+
+/* ── PROGRESS BAR ── */
+.prog-labels{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.35rem}
+.prog-pct{font-size:1.5rem;font-weight:900;color:var(--green)}
+.prog-saved{font-size:.88rem;color:var(--text-light);font-weight:600}
+.prog-track{position:relative;height:22px;background:#E5DCC8;border-radius:100px;overflow:visible;margin-bottom:.35rem}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--bright-green),var(--green));border-radius:100px;transition:width .8s cubic-bezier(.34,1.56,.64,1);min-width:0}
+.ms-flag{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:1rem;z-index:2;filter:grayscale(1) opacity(.4);transition:filter .3s;cursor:default}
+.ms-flag.hit{filter:none;animation:flagPop .4s ease}
+@keyframes flagPop{0%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.5)}100%{transform:translate(-50%,-50%) scale(1)}}
+.prog-sub{text-align:center;font-size:.82rem;color:var(--text-light);margin-top:.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── JOURNEY STRIP ── */
+.journey-strip{position:relative;height:52px;margin:.5rem 0 .2rem}
+.journey-node{position:absolute;transform:translateX(-50%);text-align:center;display:flex;flex-direction:column;align-items:center;gap:.15rem}
+.j-icon{font-size:1.15rem;filter:grayscale(1) opacity(.28);transition:filter .4s,transform .3s}
+.j-icon.lit{filter:none;transform:scale(1.18)}
+.j-icon.current{filter:none;transform:scale(1.35);animation:jPulse 2s ease-in-out infinite}
+@keyframes jPulse{0%,100%{transform:scale(1.35)}50%{transform:scale(1.5)}}
+.j-label{font-size:.56rem;color:var(--text-light);white-space:nowrap;opacity:.7;font-weight:600}
+
+/* ── STATS GRID ── */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:1.2rem}
+.stat-card{background:var(--cream);border-radius:12px;padding:.9rem;text-align:center;border:1px solid var(--border)}
+.stat-val{font-size:1.25rem;font-weight:900;color:var(--green);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat-lbl{font-size:.75rem;color:var(--text-light);margin-top:.15rem}
+
+/* ── MILESTONE LIST ── */
+.ms-item{display:flex;align-items:center;gap:.7rem;padding:.55rem 0;border-bottom:1px solid var(--border)}
+.ms-item:last-child{border-bottom:none}
+.ms-ico{font-size:1.2rem;flex-shrink:0}
+.ms-info{flex:1;min-width:0}
+.ms-name{font-weight:700;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-pct-lbl{font-size:.78rem;color:var(--text-light)}
+.ms-date{font-size:.75rem;color:var(--bright-green);font-weight:700}
+
+/* ── SAVINGS MODE CARD ── */
+.mode-tabs{display:flex;gap:.25rem;background:var(--cream);border-radius:10px;padding:.25rem;margin-bottom:1rem}
+.mode-btn{flex:1;padding:.48rem .2rem;border:none;background:none;border-radius:8px;font-weight:700;font-size:.82rem;cursor:pointer;transition:all .15s;font-family:inherit;color:var(--text-light);text-align:center;white-space:nowrap}
+.mode-btn.active{background:var(--green);color:#fff;box-shadow:0 2px 8px rgba(45,106,79,.22)}
+.mode-btn:hover:not(.active){background:var(--border)}
+.mode-panel{display:none}
+.mode-panel.on{display:block}
+.auto-avail-box{background:var(--cream);border-radius:10px;padding:.65rem 1rem;display:flex;justify-content:space-between;align-items:center;margin:.6rem 0;border:1px solid var(--border)}
+
+/* ── PLAN VIEW ── */
+.plan-section{margin-bottom:.75rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}
+.plan-section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.plan-row{display:flex;justify-content:space-between;align-items:baseline;padding:.26rem 0;font-size:.88rem;gap:.5rem}
+.plan-row span:first-child{color:var(--text-light);flex-shrink:0}
+.plan-row strong,.plan-row span:last-child{text-align:right}
+.plan-head{font-weight:800;color:var(--text-light);font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
+.plan-badge{border-radius:9px;padding:.45rem .8rem;font-size:.83rem;font-weight:700;margin-top:.5rem;text-align:center;line-height:1.4}
+.badge-ok{background:#D8F3DC;color:var(--dark-green)}
+.badge-warn{background:#FFF0ED;color:var(--red)}
+
+/* ── INCOME / EXPENSE ROWS ── */
+.entry-row{display:flex;align-items:center;gap:.45rem;margin-bottom:.45rem;flex-wrap:wrap}
+.entry-row input[type=text]{flex:1;min-width:100px}
+.entry-row input[type=number]{width:90px;flex:0 0 90px}
+.entry-row select{flex:0 0 120px;width:120px}
+.entry-icon{flex:0 0 32px;text-align:center;font-size:1.2rem}
+.total-row{display:flex;justify-content:space-between;align-items:center;padding:.65rem 1rem;background:var(--cream);border-radius:10px;font-weight:700;border:1px solid var(--border);margin-top:.5rem}
+.total-lbl{color:var(--text-light);font-size:.9rem}
+.total-val{font-size:1.15rem;color:var(--green)}
+
+/* ── FINANCES GRID ── */
+#fin-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem}
+@media(max-width:768px){#fin-grid{grid-template-columns:1fr}}
+
+/* ── SUMMARY BAR ── */
+#summary-bar{background:var(--green);color:#fff;border-radius:var(--radius);padding:1.4rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin-top:1.4rem}
+.sum-item{text-align:center}
+.sum-lbl{font-size:.76rem;opacity:.78;margin-bottom:.25rem;line-height:1.3}
+.sum-val{font-size:1.15rem;font-weight:900}
+.sum-val.pos{color:#95D5B2}
+.sum-val.neg{color:#FFB4A2}
+
+/* ── LOG ── */
+.log-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.8rem;margin-bottom:1rem}
+.log-table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+thead th{background:var(--cream);padding:.65rem 1rem;text-align:left;font-weight:800;color:var(--green);font-size:.82rem;border-bottom:2px solid var(--border)}
+tbody tr{border-bottom:1px solid var(--border);transition:background .12s}
+tbody tr:not(.edit-tr):hover{background:var(--cream)}
+tbody td{padding:.65rem 1rem;vertical-align:middle}
+.amt-cell{font-weight:800;color:var(--green)}
+.run-cell{font-size:.82rem;color:var(--text-light)}
+.empty-log{text-align:center;padding:3rem 2rem;color:var(--text-light);font-size:1rem}
+#chart-wrap{position:relative;height:230px;margin-top:.8rem}
+
+/* ── EDIT ROW ── */
+.edit-form{background:#FFF9F0;border:2px solid var(--gold);border-radius:12px;padding:1rem;margin:.25rem 0}
+
+/* ── CELEBRATION ── */
+#celebration{position:fixed;inset:0;z-index:999;background:rgba(27,67,50,.93);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:2rem;cursor:pointer}
+#celebration.on{display:flex}
+.cel-badge{font-size:5rem;animation:badgePop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes badgePop{0%{transform:scale(0)}100%{transform:scale(1)}}
+.cel-title{font-size:2rem;font-weight:900;margin:.9rem 0 .4rem}
+.cel-msg{font-size:1.1rem;opacity:.88}
+.cel-hint{margin-top:2rem;opacity:.5;font-size:.82rem}
+
+/* ── HELPERS ── */
+.hidden{display:none!important}
+.mt1{margin-top:.5rem}
+.mt2{margin-top:1rem}
+#file-input{display:none}
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div id="welcome-screen">
+  <div class="welcome-logo">🌱</div>
+  <h1 class="welcome-title">GrowSave</h1>
+  <p class="welcome-sub">Plant a virtual tree that grows as you save toward your goal. All your data stays on your device — no account needed.</p>
+  <div class="welcome-btns">
+    <button class="btn btn-primary" style="width:100%;padding:.9rem;font-size:1.05rem" onclick="showGoalSetup()">🌱 Start New Goal</button>
+    <button class="btn btn-secondary" style="width:100%;padding:.9rem;font-size:1.05rem" onclick="triggerLoad()">📂 Load Existing File</button>
+  </div>
+</div>
+
+<!-- CELEBRATION OVERLAY -->
+<div id="celebration" onclick="closeCelebration()">
+  <div class="cel-badge" id="cel-badge">🏅</div>
+  <div class="cel-title" id="cel-title">Milestone!</div>
+  <div class="cel-msg" id="cel-msg">Your tree just grew! Keep going!</div>
+  <div class="cel-hint">Tap anywhere to continue</div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="hidden">
+
+  <!-- HEADER -->
+  <header id="app-header">
+    <div class="header-logo">🌱 GrowSave</div>
+    <div class="header-actions">
+      <div class="unsaved-dot" id="unsaved-dot" title="Unsaved changes"></div>
+      <button class="btn-hdr" onclick="saveToFile()">💾 Save</button>
+      <button class="btn-hdr" onclick="triggerLoad()">📂 Load</button>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <nav id="tab-nav">
+    <button class="tab-btn active" id="tab-dashboard" onclick="switchTab('dashboard')">🏠 Dashboard</button>
+    <button class="tab-btn" id="tab-finances" onclick="switchTab('finances')">💰 Income &amp; Expenses</button>
+    <button class="tab-btn" id="tab-log" onclick="switchTab('log')">📋 Savings Log</button>
+  </nav>
+
+  <!-- ─── PANEL: DASHBOARD ─── -->
+  <div class="panel active" id="panel-dashboard">
+
+    <!-- GOAL SETUP -->
+    <div id="goal-setup">
+      <div class="card">
+        <div class="card-title" id="goal-form-title">🌱 Set Your Savings Goal</div>
+        <div class="form-grid">
+          <div class="fg full">
+            <label>What are you saving for?</label>
+            <input type="text" id="g-name" placeholder="e.g. Japan Trip, Dream Car, Emergency Fund" maxlength="60">
+          </div>
+          <div class="fg">
+            <label>How much do you need?</label>
+            <div class="currency-row">
+              <select id="g-currency" onchange="toggleCustomCur()">
+                <option value="$">$ USD</option>
+                <option value="€">€ EUR</option>
+                <option value="£">£ GBP</option>
+                <option value="¥">¥ JPY</option>
+                <option value="₱">₱ PHP</option>
+                <option value="₹">₹ INR</option>
+                <option value="R">R ZAR</option>
+                <option value="custom">Custom…</option>
+              </select>
+              <input type="text" id="g-custom-cur" placeholder="฿" maxlength="3" style="display:none">
+            </div>
+            <input type="number" id="g-amount" placeholder="5000" min="1" step="any" style="margin-top:.4rem">
+          </div>
+          <div class="fg">
+            <label>Start Date</label>
+            <input type="date" id="g-start">
+          </div>
+          <div class="fg full">
+            <label>Target Date <span style="font-weight:400;color:#bbb">(optional — helps track pace)</span></label>
+            <input type="date" id="g-target">
+          </div>
+          <div class="fg full">
+            <label>Milestones — celebrate your wins along the way 🏅</label>
+            <div id="ms-editor"></div>
+            <button class="btn btn-secondary btn-sm mt1" onclick="addMsRow()">+ Add Milestone</button>
+          </div>
+        </div>
+        <div class="mt2">
+          <button class="btn btn-primary" id="goal-submit-btn" onclick="createGoal()" style="width:100%;padding:.95rem;font-size:1.08rem">🌱 Plant My Tree</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD MAIN -->
+    <div id="dash-main" class="hidden">
+
+      <!-- LEFT: TREE -->
+      <div id="tree-col">
+        <div id="tree-card">
+          <div id="tree-wrap"></div>
+          <div id="thirsty-msg"></div>
+          <div id="prog-section" style="margin-top:1.2rem">
+            <div class="prog-labels">
+              <span class="prog-saved" id="prog-saved-txt">$0 saved</span>
+              <span class="prog-pct" id="prog-pct-txt">0%</span>
+            </div>
+            <div class="prog-track" id="prog-track">
+              <div class="prog-fill" id="prog-fill" style="width:0%"></div>
+            </div>
+            <div class="journey-strip" id="journey-strip"></div>
+            <div class="prog-sub" id="prog-goal-txt">of $0 goal</div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:center;gap:.5rem;margin-top:.7rem">
+          <button class="btn-link" onclick="editGoal()">✏️ Edit Goal</button>
+          <button class="btn-link danger" onclick="newGoal()">🔄 New Goal</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: INFO -->
+      <div id="dash-info">
+
+        <!-- Stats -->
+        <div class="card">
+          <div class="card-title">📊 Your Progress</div>
+          <div class="stat-grid">
+            <div class="stat-card"><div class="stat-val" id="s-saved">$0</div><div class="stat-lbl">Total Saved</div></div>
+            <div class="stat-card"><div class="stat-val" id="s-remaining">—</div><div class="stat-lbl">Still Needed</div></div>
+            <div class="stat-card"><div class="stat-val" id="s-entries">0</div><div class="stat-lbl">Deposits</div></div>
+            <div class="stat-card"><div class="stat-val" id="s-days">—</div><div class="stat-lbl">Days Saving</div></div>
+          </div>
+        </div>
+
+        <!-- Milestones -->
+        <div class="card">
+          <div class="card-title">🏅 Milestones</div>
+          <div id="ms-list"></div>
+        </div>
+
+        <!-- Savings Mode Card -->
+        <div class="card">
+          <div class="card-title">💡 How to Save</div>
+          <div class="mode-tabs">
+            <button class="mode-btn active" id="mbtn-manual" onclick="setMode('manual')">✍️ Manual</button>
+            <button class="mode-btn" id="mbtn-auto" onclick="setMode('auto')">⚡ Auto-Log</button>
+            <button class="mode-btn" id="mbtn-plan" onclick="setMode('plan')">📅 Plan View</button>
+          </div>
+
+          <!-- Manual -->
+          <div class="mode-panel on" id="mode-manual">
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+              <input type="number" id="q-amount" placeholder="Amount" style="flex:1;min-width:90px">
+              <input type="text" id="q-label" placeholder="Label (optional)" style="flex:2;min-width:110px">
+              <button class="btn btn-primary" onclick="quickAdd()">Add</button>
+            </div>
+          </div>
+
+          <!-- Auto-Log -->
+          <div class="mode-panel" id="mode-auto">
+            <p style="font-size:.87rem;color:var(--text-light);margin-bottom:.6rem">We'll calculate your available savings from your income &amp; expenses and log it in one click.</p>
+            <div class="auto-avail-box">
+              <span style="font-size:.87rem;color:var(--text-light)">Available per month</span>
+              <strong id="auto-avail-val" style="font-size:1.05rem;color:var(--green)">—</strong>
+            </div>
+            <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+              <select id="auto-freq" onchange="updateAutoCalc()" style="flex:1;min-width:130px">
+                <option value="weekly">Every week</option>
+                <option value="biweekly">Every 2 weeks</option>
+                <option value="monthly" selected>Every month</option>
+              </select>
+              <span style="color:var(--text-light);font-size:.88rem;white-space:nowrap">→ <strong id="auto-per-val" style="color:var(--text)">—</strong></span>
+              <button class="btn btn-primary btn-sm" onclick="autoLogEntry()">Log It</button>
+            </div>
+            <p id="auto-hint" style="font-size:.82rem;color:var(--red);margin-top:.5rem;display:none"></p>
+          </div>
+
+          <!-- Plan View -->
+          <div class="mode-panel" id="mode-plan">
+            <div id="plan-content">
+              <p style="font-size:.88rem;color:var(--text-light)">Set up your income &amp; expenses on the 💰 tab to see your savings plan.</p>
+            </div>
+          </div>
+
+        </div><!-- /savings mode card -->
+
+      </div><!-- /dash-info -->
+
+    </div><!-- /dash-main -->
+  </div><!-- /panel-dashboard -->
+
+  <!-- ─── PANEL: FINANCES ─── -->
+  <div class="panel" id="panel-finances">
+    <div id="fin-grid">
+
+      <!-- INCOME -->
+      <div class="card">
+        <div class="sec-hdr">
+          <div class="card-title" style="margin:0">💵 Income</div>
+          <button class="btn btn-secondary btn-sm" onclick="addIncomeRow()">+ Add Source</button>
+        </div>
+        <div id="income-list"></div>
+        <div class="total-row">
+          <span class="total-lbl">Monthly Income</span>
+          <span class="total-val" id="total-income">$0</span>
+        </div>
+      </div>
+
+      <!-- EXPENSES -->
+      <div class="card">
+        <div class="sec-hdr">
+          <div class="card-title" style="margin:0">💸 Expenses</div>
+          <button class="btn btn-secondary btn-sm" onclick="addExpenseRow()">+ Add Expense</button>
+        </div>
+        <div id="expense-list"></div>
+        <div class="total-row">
+          <span class="total-lbl">Monthly Expenses</span>
+          <span class="total-val" id="total-expenses">$0</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SUMMARY BAR -->
+    <div id="summary-bar">
+      <div class="sum-item"><div class="sum-lbl">Monthly Income</div><div class="sum-val" id="sum-inc">$0</div></div>
+      <div class="sum-item"><div class="sum-lbl">Monthly Expenses</div><div class="sum-val" id="sum-exp">$0</div></div>
+      <div class="sum-item"><div class="sum-lbl">Left to Save</div><div class="sum-val" id="sum-avail">$0</div></div>
+      <div class="sum-item"><div class="sum-lbl">Monthly Target</div><div class="sum-val" id="sum-sug">—</div></div>
+      <div class="sum-item"><div class="sum-lbl">Goal Reached In</div><div class="sum-val" id="sum-pace">—</div></div>
+    </div>
+  </div>
+
+  <!-- ─── PANEL: LOG ─── -->
+  <div class="panel" id="panel-log">
+
+    <!-- ADD FORM -->
+    <div class="card">
+      <div class="card-title">➕ Log a Saving</div>
+      <div class="form-grid">
+        <div class="fg"><label>Amount *</label><input type="number" id="l-amount" placeholder="250" min="0.01" step="any"></div>
+        <div class="fg"><label>Date</label><input type="date" id="l-date"></div>
+        <div class="fg"><label>Label</label><input type="text" id="l-label" placeholder="e.g. Birthday money"></div>
+        <div class="fg"><label>Note <span style="font-weight:400;color:#bbb">(optional)</span></label><input type="text" id="l-note" placeholder="e.g. Skipped coffee for a week!"></div>
+      </div>
+      <div class="mt1"><button class="btn btn-primary" onclick="addLogEntry()">🌱 Add to Savings</button></div>
+    </div>
+
+    <!-- STATS + CHART -->
+    <div class="card">
+      <div class="card-title">📊 Summary</div>
+      <div class="log-stats" id="log-stats"><p style="color:var(--text-light)">No entries yet.</p></div>
+      <div id="chart-wrap"><canvas id="savings-chart"></canvas></div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card">
+      <div class="card-title">📋 All Deposits</div>
+      <div class="log-table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Label</th><th>Note</th><th>Amount</th><th>Running Total</th><th></th></tr></thead>
+          <tbody id="log-tbody"></tbody>
+        </table>
+        <div id="empty-log" class="empty-log">🌱 No savings logged yet — add your first deposit above!</div>
+      </div>
+    </div>
+
+  </div>
+
+</div><!-- /app -->
+
+<input type="file" id="file-input" accept=".json" onchange="loadFromFile(event)">
+
+<script>
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let S = {
+  version: '1.0',
+  goal: null,
+  income: [],
+  expenses: [],
+  log: [],
+  meta: { createdAt: '', lastSaved: '' }
+};
+let isDirty = false;
+let chart = null;
+let celebTimer = null;
+let editingLogId = null;
+let lastTreeState = null;
+let isEditingGoal = false;
+let savingsMode = 'manual';
+
+// ═══════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════
+const uid = () => Math.random().toString(36).slice(2, 9);
+const todayStr = () => new Date().toISOString().slice(0, 10);
+
+function cur() { return S.goal?.currency || '$'; }
+
+function fmt(n) {
+  const v = parseFloat(n) || 0;
+  return cur() + v.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  const [y, m, day] = d.split('-');
+  return `${m}/${day}/${y}`;
+}
+
+function fmtDur(months) {
+  if (!isFinite(months) || months < 0) return '—';
+  if (months < 1) return 'Under a month';
+  const mo = Math.ceil(months);
+  if (months < 12) return `~${mo} month${mo === 1 ? '' : 's'}`;
+  return `~${(months / 12).toFixed(1)} years`;
+}
+
+function toMonthly(amount, freq) {
+  const a = parseFloat(amount) || 0;
+  return freq === 'weekly' ? a * 52 / 12
+       : freq === 'biweekly' ? a * 26 / 12
+       : freq === 'yearly' ? a / 12 : a;
+}
+
+function totalSaved() { return S.log.reduce((s, e) => s + (parseFloat(e.amount) || 0), 0); }
+function pct() { return !S.goal?.amount ? 0 : Math.min(100, totalSaved() / S.goal.amount * 100); }
+function monthlyIncome()   { return S.income.reduce((s, i) => s + toMonthly(i.amount, i.frequency), 0); }
+function monthlyExpenses() { return S.expenses.reduce((s, e) => s + toMonthly(e.amount, e.frequency), 0); }
+
+function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function dirty() { isDirty = true; document.getElementById('unsaved-dot').classList.add('on'); }
+function clean() { isDirty = false; document.getElementById('unsaved-dot').classList.remove('on'); }
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function showWelcome() {
+  document.getElementById('welcome-screen').style.display = 'flex';
+  document.getElementById('app').classList.add('hidden');
+}
+
+function showApp() {
+  document.getElementById('welcome-screen').style.display = 'none';
+  document.getElementById('app').classList.remove('hidden');
+}
+
+function showGoalSetup() {
+  isEditingGoal = false;
+  showApp();
+  document.getElementById('goal-setup').classList.remove('hidden');
+  document.getElementById('dash-main').classList.add('hidden');
+  document.getElementById('g-name').value = '';
+  document.getElementById('g-amount').value = '';
+  document.getElementById('g-currency').value = '$';
+  document.getElementById('g-custom-cur').style.display = 'none';
+  document.getElementById('g-start').value = todayStr();
+  document.getElementById('g-target').value = '';
+  document.getElementById('goal-form-title').textContent = '🌱 Set Your Savings Goal';
+  document.getElementById('goal-submit-btn').textContent = '🌱 Plant My Tree';
+  initMsEditor();
+}
+
+function editGoal() {
+  if (!S.goal) return;
+  isEditingGoal = true;
+  showApp();
+  document.getElementById('goal-setup').classList.remove('hidden');
+  document.getElementById('dash-main').classList.add('hidden');
+
+  // Pre-fill fields
+  document.getElementById('g-name').value = S.goal.name;
+  document.getElementById('g-amount').value = S.goal.amount;
+  document.getElementById('g-start').value = S.goal.startDate || todayStr();
+  document.getElementById('g-target').value = S.goal.targetDate || '';
+
+  // Restore currency — detect custom symbols
+  const known = ['$','€','£','¥','₱','₹','R'];
+  if (known.includes(S.goal.currency)) {
+    document.getElementById('g-currency').value = S.goal.currency;
+    document.getElementById('g-custom-cur').style.display = 'none';
+  } else {
+    document.getElementById('g-currency').value = 'custom';
+    document.getElementById('g-custom-cur').value = S.goal.currency;
+    document.getElementById('g-custom-cur').style.display = 'block';
+  }
+
+  document.getElementById('goal-form-title').textContent = '✏️ Edit Your Goal';
+  document.getElementById('goal-submit-btn').textContent = '💾 Save Changes';
+  initMsEditor(S.goal.milestones);
+}
+
+function newGoal() {
+  if (!confirm('Start a new goal? Your current savings log will be cleared.')) return;
+  S.goal = null; S.log = []; lastTreeState = null; isEditingGoal = false;
+  dirty();
+  showGoalSetup();
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'log') renderChart();
+  if (name === 'finances') renderFinances();
+}
+
+// ═══════════════════════════════════════════
+// CURRENCY
+// ═══════════════════════════════════════════
+function toggleCustomCur() {
+  const v = document.getElementById('g-currency').value;
+  document.getElementById('g-custom-cur').style.display = v === 'custom' ? 'block' : 'none';
+}
+
+function getCurrency() {
+  const v = document.getElementById('g-currency').value;
+  return v === 'custom' ? (document.getElementById('g-custom-cur').value.trim() || '$') : v;
+}
+
+// ═══════════════════════════════════════════
+// MILESTONE EDITOR
+// ═══════════════════════════════════════════
+const DEFAULT_MS = [
+  { percent: 10,  label: 'Getting started! 🌱' },
+  { percent: 25,  label: 'Quarter of the way! 💪' },
+  { percent: 50,  label: 'Halfway there! 🎉' },
+  { percent: 75,  label: 'Almost there! 🌟' },
+  { percent: 100, label: 'Goal reached! 🏆' }
+];
+
+function initMsEditor(milestones) {
+  document.getElementById('ms-editor').innerHTML = '';
+  (milestones || DEFAULT_MS).forEach(m => addMsRow(m.percent, m.label));
+}
+
+function addMsRow(percent, label) {
+  const el = document.getElementById('ms-editor');
+  const row = document.createElement('div');
+  row.className = 'ms-row';
+  row.innerHTML = `
+    <input type="number" min="1" max="100" value="${percent || ''}" placeholder="%">
+    <span style="color:var(--text-light);font-weight:700">%</span>
+    <input type="text" value="${esc(label || '')}" placeholder="Label (e.g. Halfway there! 🎉)">
+    <button class="btn-icon" onclick="this.closest('.ms-row').remove()" title="Remove">✕</button>`;
+  el.appendChild(row);
+}
+
+function getMsFromEditor() {
+  return [...document.querySelectorAll('.ms-row')].reduce((acc, row) => {
+    const p = parseFloat(row.querySelector('input[type=number]').value);
+    const l = row.querySelector('input[type=text]').value;
+    if (!isNaN(p) && p > 0 && p <= 100)
+      acc.push({ id: uid(), percent: p, label: l || `${p}%`, achieved: false, achievedDate: null, achievedAmount: null });
+    return acc;
+  }, []).sort((a, b) => a.percent - b.percent);
+}
+
+// ═══════════════════════════════════════════
+// CREATE / EDIT GOAL
+// ═══════════════════════════════════════════
+function createGoal() {
+  const name   = document.getElementById('g-name').value.trim();
+  const amount = parseFloat(document.getElementById('g-amount').value);
+  if (!name)              { alert('Please enter a goal name.'); return; }
+  if (!amount || amount <= 0) { alert('Please enter a valid goal amount.'); return; }
+
+  const currency   = getCurrency();
+  const startDate  = document.getElementById('g-start').value || todayStr();
+  const targetDate = document.getElementById('g-target').value || '';
+  const milestones = getMsFromEditor();
+
+  if (isEditingGoal && S.goal) {
+    // Edit mode — keep log, update goal fields
+    S.goal.name       = name;
+    S.goal.amount     = amount;
+    S.goal.currency   = currency;
+    S.goal.startDate  = startDate;
+    S.goal.targetDate = targetDate;
+    S.goal.milestones = milestones;
+    revalidateMilestones(); // silently re-check without triggering celebrations
+  } else {
+    // New goal — clear log
+    S.log = [];
+    lastTreeState = null;
+    S.goal = { name, amount, currency, startDate, targetDate, milestones };
+    if (!S.meta.createdAt) S.meta.createdAt = new Date().toISOString();
+  }
+
+  isEditingGoal = false;
+  dirty();
+  renderAll();
+}
+
+// Silently re-evaluate milestone states after a goal edit (no celebrations)
+function revalidateMilestones() {
+  if (!S.goal) return;
+  const saved = totalSaved();
+  S.goal.milestones.forEach(m => {
+    const thresh = m.percent / 100 * S.goal.amount;
+    if (!m.achieved && saved >= thresh) {
+      m.achieved = true;
+      m.achievedDate   = m.achievedDate   || todayStr();
+      m.achievedAmount = m.achievedAmount || saved;
+    } else if (m.achieved && saved < thresh) {
+      m.achieved = false; m.achievedDate = null; m.achievedAmount = null;
+    }
+  });
+}
+
+// ═══════════════════════════════════════════
+// SVG TREES
+// ═══════════════════════════════════════════
+const TREES = {
+  dirt: `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="150" cy="280" rx="128" ry="20" fill="#5C3317"/>
+    <ellipse cx="150" cy="274" rx="112" ry="16" fill="#6B4226"/>
+    <ellipse cx="150" cy="269" rx="92" ry="12" fill="#8B5E3C"/>
+    <ellipse cx="150" cy="265" rx="70" ry="8" fill="#A07850"/>
+    <ellipse cx="105" cy="270" rx="8" ry="5" fill="#5C3317"/>
+    <ellipse cx="188" cy="273" rx="6" ry="4" fill="#5C3317"/>
+    <ellipse cx="148" cy="276" rx="5" ry="3" fill="#5C3317"/>
+  </svg>`,
+  seed: `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="150" cy="280" rx="128" ry="20" fill="#5C3317"/>
+    <ellipse cx="150" cy="274" rx="112" ry="16" fill="#6B4226"/>
+    <ellipse cx="150" cy="269" rx="92" ry="12" fill="#8B5E3C"/>
+    <ellipse cx="150" cy="265" rx="70" ry="8" fill="#A07850"/>
+    <path d="M147 264 L149 256 L152 248" stroke="#5C3317" stroke-width="2" fill="none"/>
+    <line x1="150" y1="264" x2="150" y2="234" stroke="#52B788" stroke-width="3.5" stroke-linecap="round"/>
+    <ellipse cx="137" cy="238" rx="12" ry="7" fill="#52B788" transform="rotate(-28 137 238)"/>
+    <ellipse cx="163" cy="238" rx="12" ry="7" fill="#52B788" transform="rotate(28 163 238)"/>
+    <ellipse cx="137" cy="238" rx="4" ry="2" fill="#40916C" transform="rotate(-28 137 238)"/>
+    <ellipse cx="163" cy="238" rx="4" ry="2" fill="#40916C" transform="rotate(28 163 238)"/>
+  </svg>`,
+  sprout: `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="150" cy="280" rx="128" ry="20" fill="#5C3317"/>
+    <ellipse cx="150" cy="274" rx="112" ry="16" fill="#6B4226"/>
+    <ellipse cx="150" cy="269" rx="92" ry="12" fill="#8B5E3C"/>
+    <ellipse cx="150" cy="265" rx="70" ry="8" fill="#A07850"/>
+    <line x1="150" y1="265" x2="150" y2="210" stroke="#52B788" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="126" cy="228" rx="22" ry="11" fill="#52B788" transform="rotate(-32 126 228)"/>
+    <ellipse cx="174" cy="228" rx="22" ry="11" fill="#52B788" transform="rotate(32 174 228)"/>
+    <ellipse cx="126" cy="228" rx="8" ry="4" fill="#40916C" transform="rotate(-32 126 228)"/>
+    <ellipse cx="174" cy="228" rx="8" ry="4" fill="#40916C" transform="rotate(32 174 228)"/>
+    <ellipse cx="150" cy="207" rx="12" ry="15" fill="#40916C"/>
+    <ellipse cx="150" cy="205" rx="7" ry="10" fill="#2D6A4F"/>
+  </svg>`,
+  sapling: `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="150" cy="280" rx="128" ry="20" fill="#5C3317"/>
+    <ellipse cx="150" cy="274" rx="112" ry="16" fill="#6B4226"/>
+    <ellipse cx="150" cy="269" rx="92" ry="12" fill="#8B5E3C"/>
+    <rect x="144" y="210" width="12" height="60" rx="5" fill="#8B5E3C"/>
+    <path d="M144 243 Q116 232 102 218" stroke="#8B5E3C" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M156 243 Q184 232 198 218" stroke="#8B5E3C" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <circle cx="96" cy="212" r="24" fill="#52B788"/>
+    <circle cx="113" cy="202" r="20" fill="#40916C"/>
+    <circle cx="204" cy="212" r="24" fill="#52B788"/>
+    <circle cx="187" cy="202" r="20" fill="#40916C"/>
+    <circle cx="150" cy="200" r="30" fill="#52B788"/>
+    <circle cx="150" cy="192" r="24" fill="#40916C"/>
+    <circle cx="150" cy="186" r="18" fill="#2D6A4F"/>
+  </svg>`,
+  young: `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="150" cy="280" rx="128" ry="20" fill="#5C3317"/>
+    <ellipse cx="150" cy="274" rx="112" ry="16" fill="#6B4226"/>
+    <ellipse cx="150" cy="269" rx="92" ry="12" fill="#8B5E3C"/>
+    <rect x="140" y="190" width="20" height="80" rx="9" fill="#6B4226"/>
+    <rect x="144" y="194" width="12" height="76" rx="6" fill="#8B5E3C"/>
+    <path d="M141 235 Q110 222 88 207" stroke="#6B4226" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M159 235 Q190 222 212 207" stroke="#6B4226" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M143 218 Q124 204 114 190" stroke="#6B4226" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M157 218 Q176 204 186 190" stroke="#6B4226" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <circle cx="150" cy="165" r="58" fill="#52B788"/>
+    <circle cx="108" cy="182" r="40" fill="#52B788"/>
+    <circle cx="192" cy="182" r="40" fill="#52B788"/>
+    <circle cx="84" cy="204" r="27" fill="#40916C"/>
+    <circle cx="216" cy="204" r="27" fill="#40916C"/>
+    <circle cx="126" cy="150" r="34" fill="#40916C"/>
+    <circle cx="174" cy="150" r="34" fill="#40916C"/>
+    <circle cx="150" cy="142" r="36" fill="#2D6A4F"/>
+    <circle cx="150" cy="134" r="24" fill="#1B4332"/>
+  </svg>`,
+  mature: `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="150" cy="280" rx="128" ry="20" fill="#5C3317"/>
+    <ellipse cx="150" cy="274" rx="112" ry="16" fill="#6B4226"/>
+    <ellipse cx="150" cy="269" rx="92" ry="12" fill="#8B5E3C"/>
+    <rect x="138" y="178" width="24" height="92" rx="11" fill="#6B4226"/>
+    <rect x="142" y="182" width="16" height="88" rx="7" fill="#8B5E3C"/>
+    <path d="M140 230 Q102 216 78 200" stroke="#6B4226" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <path d="M160 230 Q198 216 222 200" stroke="#6B4226" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <path d="M141 212 Q118 196 107 180" stroke="#6B4226" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M159 212 Q182 196 193 180" stroke="#6B4226" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M150 195 Q150 175 150 158" stroke="#6B4226" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <circle cx="150" cy="146" r="72" fill="#52B788"/>
+    <circle cx="104" cy="168" r="50" fill="#52B788"/>
+    <circle cx="196" cy="168" r="50" fill="#52B788"/>
+    <circle cx="76" cy="196" r="32" fill="#40916C"/>
+    <circle cx="224" cy="196" r="32" fill="#40916C"/>
+    <circle cx="118" cy="130" r="42" fill="#40916C"/>
+    <circle cx="182" cy="130" r="42" fill="#40916C"/>
+    <circle cx="150" cy="122" r="45" fill="#2D6A4F"/>
+    <circle cx="150" cy="112" r="30" fill="#1B4332"/>
+    <circle cx="118" cy="134" r="8" fill="#FFB4C2"/>
+    <circle cx="106" cy="152" r="7" fill="#FFB4C2"/>
+    <circle cx="182" cy="137" r="8" fill="#FFB4C2"/>
+    <circle cx="194" cy="154" r="7" fill="#FFB4C2"/>
+    <circle cx="150" cy="124" r="8" fill="#FFB4C2"/>
+    <circle cx="134" cy="158" r="6" fill="#FFC8D5"/>
+    <circle cx="166" cy="158" r="6" fill="#FFC8D5"/>
+    <circle cx="118" cy="134" r="3" fill="#FF8FA3"/>
+    <circle cx="182" cy="137" r="3" fill="#FF8FA3"/>
+    <circle cx="150" cy="124" r="3" fill="#FF8FA3"/>
+  </svg>`,
+  bloom: `<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#FFD700" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#FFD700" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <circle cx="150" cy="155" r="108" fill="url(#glow)"/>
+    <ellipse cx="150" cy="280" rx="128" ry="20" fill="#5C3317"/>
+    <ellipse cx="150" cy="274" rx="112" ry="16" fill="#6B4226"/>
+    <ellipse cx="150" cy="269" rx="92" ry="12" fill="#8B5E3C"/>
+    <rect x="138" y="178" width="24" height="92" rx="11" fill="#6B4226"/>
+    <rect x="142" y="182" width="16" height="88" rx="7" fill="#8B5E3C"/>
+    <path d="M140 230 Q102 216 78 200" stroke="#6B4226" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <path d="M160 230 Q198 216 222 200" stroke="#6B4226" stroke-width="11" fill="none" stroke-linecap="round"/>
+    <path d="M141 212 Q118 196 107 180" stroke="#6B4226" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M159 212 Q182 196 193 180" stroke="#6B4226" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M150 195 Q150 175 150 158" stroke="#6B4226" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <circle cx="150" cy="146" r="72" fill="#F4A261"/>
+    <circle cx="104" cy="168" r="50" fill="#E8943A"/>
+    <circle cx="196" cy="168" r="50" fill="#E8943A"/>
+    <circle cx="76" cy="196" r="32" fill="#C96A1A"/>
+    <circle cx="224" cy="196" r="32" fill="#C96A1A"/>
+    <circle cx="118" cy="130" r="42" fill="#F4A261"/>
+    <circle cx="182" cy="130" r="42" fill="#F4A261"/>
+    <circle cx="150" cy="122" r="45" fill="#FFD700"/>
+    <circle cx="150" cy="112" r="30" fill="#FFE44D"/>
+    <circle cx="118" cy="134" r="11" fill="#FFD700"/>
+    <circle cx="106" cy="154" r="10" fill="#FFD700"/>
+    <circle cx="182" cy="137" r="11" fill="#FFD700"/>
+    <circle cx="194" cy="157" r="10" fill="#FFD700"/>
+    <circle cx="150" cy="124" r="11" fill="#FFD700"/>
+    <circle cx="133" cy="158" r="9" fill="#FFD700"/>
+    <circle cx="167" cy="158" r="9" fill="#FFD700"/>
+    <circle cx="150" cy="100" r="9" fill="#FFD700"/>
+    <circle cx="115" cy="130" r="3.5" fill="white" opacity="0.65"/>
+    <circle cx="179" cy="133" r="3.5" fill="white" opacity="0.65"/>
+    <circle cx="147" cy="120" r="3.5" fill="white" opacity="0.65"/>
+    <text x="68" y="108" font-size="15" opacity="0.9">✨</text>
+    <text x="205" y="104" font-size="15" opacity="0.9">✨</text>
+    <text x="143" y="68" font-size="18" opacity="0.9">⭐</text>
+    <text x="88" y="232" font-size="12" opacity="0.7">🌟</text>
+    <text x="198" y="228" font-size="12" opacity="0.7">🌟</text>
+  </svg>`
+};
+
+function treeState(p) {
+  return p >= 100 ? 'bloom' : p >= 75 ? 'mature' : p >= 50 ? 'young'
+       : p >= 25 ? 'sapling' : p >= 10 ? 'sprout' : p >= 1 ? 'seed' : 'dirt';
+}
+
+function renderTree(p) {
+  const state = treeState(p);
+  const wrap  = document.getElementById('tree-wrap');
+  if (state !== lastTreeState) {
+    wrap.innerHTML = TREES[state];
+    if (lastTreeState !== null) {
+      wrap.classList.remove('grow');
+      void wrap.offsetWidth;
+      wrap.classList.add('grow');
+    }
+    lastTreeState = state;
+  }
+}
+
+// ═══════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════
+function renderDashboard() {
+  if (!S.goal) { showGoalSetup(); return; }
+  document.getElementById('goal-setup').classList.add('hidden');
+  document.getElementById('dash-main').classList.remove('hidden');
+  showApp();
+
+  const p = pct(), saved = totalSaved(), g = S.goal;
+
+  // Progress bar
+  document.getElementById('prog-fill').style.width = p.toFixed(2) + '%';
+  document.getElementById('prog-pct-txt').textContent = p.toFixed(1) + '%';
+  document.getElementById('prog-saved-txt').textContent = fmt(saved) + ' saved';
+  document.getElementById('prog-goal-txt').textContent = `of ${fmt(g.amount)} — ${g.name}`;
+
+  renderTree(p);
+  renderMsFlags();
+  renderJourneyStrip(p);
+
+  // Stats
+  const daysSince = g.startDate ? Math.max(0, Math.floor((Date.now() - new Date(g.startDate)) / 86400000)) : 0;
+  document.getElementById('s-saved').textContent     = fmt(saved);
+  document.getElementById('s-remaining').textContent = fmt(Math.max(0, g.amount - saved));
+  document.getElementById('s-entries').textContent   = S.log.length;
+  document.getElementById('s-days').textContent      = daysSince;
+
+  renderMsList();
+  checkThirsty(p);
+
+  // Keep savings mode panel updated
+  if (savingsMode === 'auto') updateAutoCalc();
+  if (savingsMode === 'plan') renderPlan();
+}
+
+// ═══════════════════════════════════════════
+// MILESTONE FLAGS + LIST
+// ═══════════════════════════════════════════
+// JOURNEY STRIP — mini growth icons along bar
+// ═══════════════════════════════════════════
+const JOURNEY_STAGES = [
+  { pct:  0, icon: '🌱', label: 'Seed'    },
+  { pct: 25, icon: '🌿', label: 'Sprout'  },
+  { pct: 50, icon: '🌲', label: 'Growing' },
+  { pct: 75, icon: '🌸', label: 'Mature'  },
+  { pct:100, icon: '🌟', label: 'Goal!'   },
+];
+function renderJourneyStrip(progress) {
+  const strip = document.getElementById('journey-strip');
+  if (!strip) return;
+  strip.innerHTML = '';
+  // Find the "current" stage index — highest stage whose pct <= progress
+  let currentIdx = 0;
+  JOURNEY_STAGES.forEach((s, i) => { if (progress >= s.pct) currentIdx = i; });
+  JOURNEY_STAGES.forEach((s, i) => {
+    const node = document.createElement('div');
+    node.className = 'journey-node';
+    // clamp left so first/last icons don't clip
+    const left = i === 0 ? 2 : i === JOURNEY_STAGES.length - 1 ? 98 : s.pct;
+    node.style.left = left + '%';
+    const isCurrent = i === currentIdx;
+    const isLit     = i < currentIdx;
+    node.innerHTML = `
+      <span class="j-icon${isCurrent ? ' current' : isLit ? ' lit' : ''}">${s.icon}</span>
+      <span class="j-label">${s.label}</span>`;
+    strip.appendChild(node);
+  });
+}
+
+// ═══════════════════════════════════════════
+function renderMsFlags() {
+  const track = document.getElementById('prog-track');
+  track.querySelectorAll('.ms-flag').forEach(f => f.remove());
+  if (!S.goal) return;
+  S.goal.milestones.forEach(m => {
+    const f = document.createElement('div');
+    f.className = 'ms-flag' + (m.achieved ? ' hit' : '');
+    f.style.left = Math.min(98, Math.max(2, m.percent)) + '%';
+    f.textContent = m.achieved ? '🚩' : '🏁';
+    f.title = `${m.label} (${m.percent}%)${m.achieved ? ' ✅' : ''}`;
+    track.appendChild(f);
+  });
+}
+
+function renderMsList() {
+  const el = document.getElementById('ms-list');
+  if (!S.goal?.milestones?.length) { el.innerHTML = '<p style="color:var(--text-light)">No milestones set.</p>'; return; }
+  el.innerHTML = S.goal.milestones.map(m => `
+    <div class="ms-item">
+      <div class="ms-ico">${m.achieved ? '🏅' : '🏁'}</div>
+      <div class="ms-info">
+        <div class="ms-name">${esc(m.label)}</div>
+        <div class="ms-pct-lbl">${m.percent}% of goal</div>
+        ${m.achieved ? `<div class="ms-date">Reached ${fmtDate(m.achievedDate)} · ${fmt(m.achievedAmount)}</div>` : ''}
+      </div>
+      <div style="font-weight:800;font-size:.9rem;color:${m.achieved ? 'var(--bright-green)' : 'var(--border)'}">
+        ${m.achieved ? '✅' : m.percent + '%'}
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════
+// THIRSTY TREE
+// ═══════════════════════════════════════════
+function checkThirsty(p) {
+  const msg  = document.getElementById('thirsty-msg');
+  const wrap = document.getElementById('tree-wrap');
+  const g    = S.goal;
+  if (!g?.targetDate || !g.startDate) { msg.style.display = 'none'; wrap.style.filter = ''; return; }
+  const now   = Date.now();
+  const start = new Date(g.startDate).getTime();
+  const end   = new Date(g.targetDate).getTime();
+  if (end <= start) { msg.style.display = 'none'; wrap.style.filter = ''; return; }
+  const expected = Math.min(100, (now - start) / (end - start) * 100);
+  if (p < expected - 5) {
+    const behind   = (expected - p).toFixed(0);
+    const rem      = Math.max(0, g.amount - totalSaved());
+    const mLeft    = Math.max(0.25, (end - now) / (1000 * 60 * 60 * 24 * 30.44));
+    const needed   = rem / mLeft;
+    msg.style.display = 'block';
+    msg.innerHTML = `🥺 Your tree needs water — you're <strong>${behind}%</strong> behind schedule. Save about <strong>${fmt(needed)}/month</strong> to catch up.`;
+    wrap.style.filter = 'sepia(0.45) saturate(0.7)';
+  } else {
+    msg.style.display = 'none';
+    wrap.style.filter = '';
+  }
+}
+
+// ═══════════════════════════════════════════
+// MILESTONE CHECKING
+// ═══════════════════════════════════════════
+function checkMilestones() {
+  if (!S.goal) return;
+  const saved = totalSaved();
+  const newlyReached = [];
+  S.goal.milestones.forEach(m => {
+    const thresh = m.percent / 100 * S.goal.amount;
+    if (!m.achieved && saved >= thresh) {
+      m.achieved = true; m.achievedDate = todayStr(); m.achievedAmount = saved;
+      newlyReached.push(m);
+    }
+    if (m.achieved && saved < thresh) {
+      m.achieved = false; m.achievedDate = null; m.achievedAmount = null;
+    }
+  });
+  // Celebrate the highest newly-reached milestone
+  if (newlyReached.length) showCelebration(newlyReached[newlyReached.length - 1]);
+}
+
+// ═══════════════════════════════════════════
+// CELEBRATION
+// ═══════════════════════════════════════════
+function showCelebration(m) {
+  const el = document.getElementById('celebration');
+  document.getElementById('cel-badge').textContent = m.percent >= 100 ? '🏆' : '🏅';
+  document.getElementById('cel-title').textContent = m.label;
+  document.getElementById('cel-msg').textContent   = m.percent >= 100
+    ? 'You reached your goal! Amazing! 🎊'
+    : 'Your tree just grew! Keep going! 🌱';
+  el.classList.add('on');
+  if (typeof confetti === 'function') {
+    const opts = { particleCount: 160, spread: 80, origin: { y: .55 }, colors: ['#2D6A4F','#F4A261','#52B788','#FFD700','#FEFAE0'] };
+    confetti(opts);
+    if (m.percent >= 100) setTimeout(() => confetti({ ...opts, particleCount: 220, spread: 120, origin: { y: .3 } }), 700);
+  }
+  if (celebTimer) clearTimeout(celebTimer);
+  celebTimer = setTimeout(closeCelebration, 4500);
+}
+
+function closeCelebration() {
+  document.getElementById('celebration').classList.remove('on');
+  if (celebTimer) { clearTimeout(celebTimer); celebTimer = null; }
+}
+
+// ═══════════════════════════════════════════
+// QUICK ADD (Manual mode)
+// ═══════════════════════════════════════════
+function quickAdd() {
+  const amount = parseFloat(document.getElementById('q-amount').value);
+  const label  = document.getElementById('q-label').value.trim() || 'Savings deposit';
+  if (!amount || amount <= 0) { alert('Enter a valid amount.'); return; }
+  S.log.push({ id: uid(), date: todayStr(), label, note: '', amount });
+  document.getElementById('q-amount').value = '';
+  document.getElementById('q-label').value  = '';
+  dirty(); checkMilestones(); renderDashboard(); renderLog();
+}
+
+// ═══════════════════════════════════════════
+// SAVINGS MODE
+// ═══════════════════════════════════════════
+function setMode(mode) {
+  savingsMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('mbtn-' + mode).classList.add('active');
+  document.querySelectorAll('.mode-panel').forEach(p => p.classList.remove('on'));
+  document.getElementById('mode-' + mode).classList.add('on');
+  if (mode === 'auto') updateAutoCalc();
+  if (mode === 'plan') renderPlan();
+}
+
+function updateAutoCalc() {
+  const inc   = monthlyIncome();
+  const exp   = monthlyExpenses();
+  const avail = inc - exp;
+  const freq  = document.getElementById('auto-freq')?.value || 'monthly';
+  const hintEl  = document.getElementById('auto-hint');
+  const availEl = document.getElementById('auto-avail-val');
+  const perEl   = document.getElementById('auto-per-val');
+
+  if (inc === 0 && exp === 0) {
+    availEl.textContent = '—'; availEl.style.color = 'var(--text-light)';
+    if (perEl) perEl.textContent = '—';
+    if (hintEl) { hintEl.textContent = 'Set up your income & expenses first →'; hintEl.style.display = 'block'; }
+    return;
+  }
+  if (hintEl) {
+    if (avail <= 0) {
+      hintEl.textContent = '⚠️ Expenses exceed income. Try reducing some expenses.';
+      hintEl.style.display = 'block';
+    } else {
+      hintEl.style.display = 'none';
+    }
+  }
+
+  availEl.textContent = fmt(Math.max(0, avail));
+  availEl.style.color = avail > 0 ? 'var(--green)' : 'var(--red)';
+
+  const perPeriod = avail > 0
+    ? avail * (freq === 'weekly' ? 12/52 : freq === 'biweekly' ? 12/26 : 1) : 0;
+  const suffix = freq === 'weekly' ? '/week' : freq === 'biweekly' ? '/2 weeks' : '/month';
+  if (perEl) perEl.textContent = fmt(perPeriod) + suffix;
+}
+
+function autoLogEntry() {
+  const avail = monthlyIncome() - monthlyExpenses();
+  if (avail <= 0) { alert('No savings available — expenses meet or exceed income.'); return; }
+  const freq     = document.getElementById('auto-freq').value;
+  const amount   = Math.round(avail * (freq === 'weekly' ? 12/52 : freq === 'biweekly' ? 12/26 : 1) * 100) / 100;
+  const labelMap = { weekly: 'Weekly auto-log', biweekly: 'Bi-weekly auto-log', monthly: 'Monthly auto-log' };
+  S.log.push({ id: uid(), date: todayStr(), label: labelMap[freq], note: 'Auto-generated from budget', amount });
+  dirty(); checkMilestones(); renderDashboard(); renderLog();
+}
+
+function renderPlan() {
+  const el = document.getElementById('plan-content');
+  const g  = S.goal;
+  if (!g) { el.innerHTML = '<p style="font-size:.88rem;color:var(--text-light)">Set up a goal first.</p>'; return; }
+
+  const saved     = totalSaved();
+  const remaining = Math.max(0, g.amount - saved);
+  const avail     = monthlyIncome() - monthlyExpenses();
+  let html = '';
+
+  // Target date section
+  if (g.targetDate) {
+    const now    = Date.now();
+    const mLeft  = Math.max(0.25, (new Date(g.targetDate) - now) / (1000 * 60 * 60 * 24 * 30.44));
+    const needed = remaining / mLeft;
+    const onTrack = avail >= needed;
+    html += `<div class="plan-section">
+      <div class="plan-row"><span>Target date</span><strong>${fmtDate(g.targetDate)}</strong></div>
+      <div class="plan-row"><span>Need per month</span><strong style="color:${onTrack?'var(--green)':'var(--red)'}">${fmt(needed)}</strong></div>
+      <div class="plan-row"><span>Budget allows</span><strong style="color:${avail>0?'var(--green)':'var(--red)'}">${fmt(Math.max(0,avail))}</strong></div>
+      <div class="plan-badge ${onTrack?'badge-ok':'badge-warn'}">
+        ${onTrack ? `✅ On track — ${fmt(avail-needed)} to spare each month` : `⚠️ Short by ${fmt(needed-avail)}/month — try reducing expenses`}
+      </div>
+    </div>`;
+  }
+
+  // Pace projections
+  html += `<div class="plan-section">`;
+  if (avail > 0) {
+    const mo = remaining / avail;
+    const d  = new Date(); d.setDate(d.getDate() + mo * 30.44);
+    html += `<div class="plan-row"><span>At budget pace (${fmt(avail)}/mo)</span><strong>${fmtDur(mo)} · ${d.toLocaleDateString('en-US',{month:'short',year:'numeric'})}</strong></div>`;
+  } else {
+    html += `<div class="plan-row"><span>At budget pace</span><strong style="color:var(--red)">Budget in deficit</strong></div>`;
+  }
+  if (S.log.length >= 2) {
+    const chrono = [...S.log].sort((a,b) => new Date(a.date)-new Date(b.date));
+    const days   = Math.max(1, (Date.now() - new Date(chrono[0].date)) / 86400000);
+    const avgMo  = saved / (days / 30.44);
+    if (avgMo > 0) {
+      const mo = remaining / avgMo;
+      const d  = new Date(); d.setDate(d.getDate() + mo * 30.44);
+      html += `<div class="plan-row"><span>At actual pace (${fmt(avgMo)}/mo avg)</span><strong>${fmtDur(mo)} · ${d.toLocaleDateString('en-US',{month:'short',year:'numeric'})}</strong></div>`;
+    }
+  }
+  html += `</div>`;
+
+  // Milestone projections
+  if (g.milestones.length) {
+    html += `<div class="plan-section">
+      <div class="plan-row plan-head"><span>Milestone</span><span>Projected</span></div>`;
+    g.milestones.forEach(m => {
+      const amtNeeded = m.percent / 100 * g.amount - saved;
+      if (m.achieved) {
+        html += `<div class="plan-row"><span>${esc(m.label)} <span style="color:var(--text-light)">(${m.percent}%)</span></span><span style="color:var(--bright-green);font-weight:700">✅ ${fmtDate(m.achievedDate)}</span></div>`;
+      } else if (amtNeeded <= 0) {
+        html += `<div class="plan-row"><span>${esc(m.label)} <span style="color:var(--text-light)">(${m.percent}%)</span></span><span style="color:var(--bright-green);font-weight:700">✅ Passed</span></div>`;
+      } else if (avail > 0) {
+        const mo = amtNeeded / avail;
+        const d  = new Date(); d.setDate(d.getDate() + mo * 30.44);
+        html += `<div class="plan-row"><span>${esc(m.label)} <span style="color:var(--text-light)">(${m.percent}%)</span></span><strong>${d.toLocaleDateString('en-US',{month:'short',year:'numeric'})}</strong></div>`;
+      } else {
+        html += `<div class="plan-row"><span>${esc(m.label)} <span style="color:var(--text-light)">(${m.percent}%)</span></span><span style="color:var(--text-light)">—</span></div>`;
+      }
+    });
+    html += `</div>`;
+  }
+
+  if (!html) html = '<p style="font-size:.88rem;color:var(--text-light)">Add income &amp; expenses on the 💰 tab to see your savings plan.</p>';
+  el.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════
+// FINANCES
+// ═══════════════════════════════════════════
+function renderFinances() { renderIncomeList(); renderExpenseList(); calcSummary(); }
+
+function renderIncomeList() {
+  const el = document.getElementById('income-list');
+  el.innerHTML = '';
+  S.income.forEach(item => el.appendChild(makeRow(item, 'income')));
+}
+
+function renderExpenseList() {
+  const el = document.getElementById('expense-list');
+  el.innerHTML = '';
+  S.expenses.forEach(item => el.appendChild(makeRow(item, 'expense')));
+}
+
+function makeRow(item, type) {
+  const d = document.createElement('div');
+  d.className = 'entry-row';
+  const icon = type === 'expense' ? `<span class="entry-icon">${item.icon || '💸'}</span>` : '';
+  d.innerHTML = `${icon}
+    <input type="text" value="${esc(item.label)}" placeholder="Label" oninput="updEntry('${type}','${item.id}','label',this.value)">
+    <input type="number" value="${item.amount || ''}" placeholder="0" min="0" step="any" oninput="updEntry('${type}','${item.id}','amount',this.value)">
+    <select onchange="updEntry('${type}','${item.id}','frequency',this.value)">
+      <option value="weekly"   ${item.frequency==='weekly'   ?'selected':''}>Weekly</option>
+      <option value="biweekly" ${item.frequency==='biweekly' ?'selected':''}>Bi-weekly</option>
+      <option value="monthly"  ${item.frequency==='monthly'  ?'selected':''}>Monthly</option>
+      <option value="yearly"   ${item.frequency==='yearly'   ?'selected':''}>Yearly</option>
+    </select>
+    <button class="btn-icon" onclick="delEntry('${type}','${item.id}')" title="Remove">✕</button>`;
+  return d;
+}
+
+function updEntry(type, id, field, val) {
+  const list = type === 'income' ? S.income : S.expenses;
+  const item = list.find(i => i.id === id);
+  if (!item) return;
+  item[field] = field === 'amount' ? parseFloat(val) || 0 : val;
+  dirty(); calcSummary();
+}
+
+function delEntry(type, id) {
+  if (type === 'income') { S.income   = S.income.filter(i => i.id !== id);   renderIncomeList(); }
+  else                   { S.expenses = S.expenses.filter(e => e.id !== id); renderExpenseList(); }
+  dirty(); calcSummary();
+}
+
+function addIncomeRow()  { S.income.push({ id: uid(), label: 'Income',  amount: 0, frequency: 'monthly' });               renderIncomeList();  dirty(); }
+function addExpenseRow() { S.expenses.push({ id: uid(), label: 'Expense', amount: 0, frequency: 'monthly', icon: '💸' }); renderExpenseList(); dirty(); }
+
+function calcSummary() {
+  const inc   = monthlyIncome(), exp = monthlyExpenses(), avail = inc - exp;
+  const fmtN  = n => cur() + Math.abs(n).toLocaleString('en-US', {minimumFractionDigits:0,maximumFractionDigits:0});
+
+  document.getElementById('total-income').textContent   = fmtN(inc);
+  document.getElementById('total-expenses').textContent = fmtN(exp);
+  document.getElementById('sum-inc').textContent        = fmtN(inc);
+  document.getElementById('sum-exp').textContent        = fmtN(exp);
+
+  const availEl = document.getElementById('sum-avail');
+  availEl.textContent = fmtN(avail) + (avail < 0 ? ' deficit' : '');
+  availEl.className   = 'sum-val ' + (avail >= 0 ? 'pos' : 'neg');
+
+  const sugEl = document.getElementById('sum-sug');
+  if (S.goal?.targetDate) {
+    const rem   = Math.max(0, S.goal.amount - totalSaved());
+    const mLeft = Math.max(0.5, (new Date(S.goal.targetDate) - Date.now()) / (1000*60*60*24*30.44));
+    sugEl.textContent = fmtN(rem / mLeft) + '/mo';
+  } else sugEl.textContent = '—';
+
+  const paceEl = document.getElementById('sum-pace');
+  if (avail > 0 && S.goal) {
+    const rem = Math.max(0, S.goal.amount - totalSaved());
+    paceEl.textContent = fmtDur(rem / avail);
+  } else paceEl.textContent = '—';
+
+  // Keep savings mode panels in sync
+  if (savingsMode === 'auto') updateAutoCalc();
+  if (savingsMode === 'plan') renderPlan();
+}
+
+// ═══════════════════════════════════════════
+// SAVINGS LOG
+// ═══════════════════════════════════════════
+function renderLog() {
+  const sorted = [...S.log].sort((a,b) => new Date(b.date)-new Date(a.date) || a.id.localeCompare(b.id));
+  const tbody  = document.getElementById('log-tbody');
+  const empty  = document.getElementById('empty-log');
+
+  if (!sorted.length) { tbody.innerHTML = ''; empty.style.display = 'block'; renderLogStats(); return; }
+  empty.style.display = 'none';
+
+  // Chronological running totals
+  const chrono = [...S.log].sort((a,b) => new Date(a.date)-new Date(b.date));
+  const rt = {}; let run = 0;
+  chrono.forEach(e => { run += parseFloat(e.amount)||0; rt[e.id] = run; });
+
+  tbody.innerHTML = sorted.map(e => `
+    <tr>
+      <td>${fmtDate(e.date)}</td>
+      <td>${esc(e.label||'—')}</td>
+      <td style="color:var(--text-light);font-size:.84rem">${esc(e.note||'')}</td>
+      <td class="amt-cell">${fmt(e.amount)}</td>
+      <td class="run-cell">${fmt(rt[e.id]||0)}</td>
+      <td style="white-space:nowrap">
+        <button class="btn-icon" onclick="startEdit('${e.id}')" title="Edit">✏️</button>
+        <button class="btn-icon" onclick="delLog('${e.id}')" title="Delete">🗑️</button>
+      </td>
+    </tr>
+    <tr class="edit-tr" id="erow-${e.id}" style="display:none">
+      <td colspan="6">
+        <div class="edit-form">
+          <div class="form-grid">
+            <div class="fg"><label>Amount</label><input type="number" id="ea-${e.id}" value="${e.amount}" min="0.01" step="any"></div>
+            <div class="fg"><label>Date</label><input type="date" id="ed-${e.id}" value="${e.date}"></div>
+            <div class="fg"><label>Label</label><input type="text" id="el-${e.id}" value="${esc(e.label||'')}"></div>
+            <div class="fg"><label>Note</label><input type="text" id="en-${e.id}" value="${esc(e.note||'')}"></div>
+          </div>
+          <div style="display:flex;gap:.5rem;margin-top:.5rem">
+            <button class="btn btn-primary btn-sm" onclick="saveEdit('${e.id}')">Save</button>
+            <button class="btn btn-secondary btn-sm" onclick="cancelEdit('${e.id}')">Cancel</button>
+          </div>
+        </div>
+      </td>
+    </tr>`).join('');
+
+  renderLogStats();
+}
+
+function renderLogStats() {
+  const el = document.getElementById('log-stats');
+  if (!S.log.length) { el.innerHTML = '<p style="color:var(--text-light)">No entries yet.</p>'; return; }
+  const amounts = S.log.map(e => parseFloat(e.amount)||0);
+  const total   = amounts.reduce((s,a) => s+a, 0);
+  const avg     = total / amounts.length;
+  const max     = Math.max(...amounts);
+  const first   = [...S.log].sort((a,b) => new Date(a.date)-new Date(b.date))[0]?.date;
+  el.innerHTML = `
+    <div class="stat-card"><div class="stat-val">${fmt(total)}</div><div class="stat-lbl">Total Saved</div></div>
+    <div class="stat-card"><div class="stat-val">${S.log.length}</div><div class="stat-lbl">Deposits</div></div>
+    <div class="stat-card"><div class="stat-val">${fmt(avg)}</div><div class="stat-lbl">Avg Deposit</div></div>
+    <div class="stat-card"><div class="stat-val">${fmt(max)}</div><div class="stat-lbl">Biggest</div></div>
+    <div class="stat-card"><div class="stat-val">${fmtDate(first)}</div><div class="stat-lbl">First Deposit</div></div>`;
+}
+
+function addLogEntry() {
+  const amount = parseFloat(document.getElementById('l-amount').value);
+  if (!amount || amount <= 0) { alert('Enter a valid amount.'); return; }
+  const date  = document.getElementById('l-date').value  || todayStr();
+  const label = document.getElementById('l-label').value.trim() || 'Savings deposit';
+  const note  = document.getElementById('l-note').value.trim();
+  S.log.push({ id: uid(), date, label, note, amount });
+  document.getElementById('l-amount').value = '';
+  document.getElementById('l-label').value  = '';
+  document.getElementById('l-note').value   = '';
+  document.getElementById('l-date').value   = todayStr();
+  dirty(); checkMilestones(); renderDashboard(); renderLog();
+}
+
+function startEdit(id) {
+  if (editingLogId && editingLogId !== id) cancelEdit(editingLogId);
+  editingLogId = id;
+  const row = document.getElementById('erow-' + id);
+  if (row) row.style.display = 'table-row';
+}
+
+function cancelEdit(id) {
+  const row = document.getElementById('erow-' + id);
+  if (row) row.style.display = 'none';
+  if (editingLogId === id) editingLogId = null;
+}
+
+function saveEdit(id) {
+  const e = S.log.find(x => x.id === id);
+  if (!e) return;
+  const a = parseFloat(document.getElementById('ea-' + id).value);
+  if (!a || a <= 0) { alert('Enter a valid amount.'); return; }
+  e.amount = a;
+  e.date   = document.getElementById('ed-' + id).value;
+  e.label  = document.getElementById('el-' + id).value;
+  e.note   = document.getElementById('en-' + id).value;
+  editingLogId = null;
+  dirty(); checkMilestones(); renderDashboard(); renderLog();
+}
+
+function delLog(id) {
+  if (!confirm('Delete this savings entry?')) return;
+  S.log = S.log.filter(e => e.id !== id);
+  dirty(); checkMilestones(); renderDashboard(); renderLog();
+}
+
+// ═══════════════════════════════════════════
+// CHART
+// ═══════════════════════════════════════════
+function renderChart() {
+  const canvas = document.getElementById('savings-chart');
+  if (!canvas) return;
+  const sorted = [...S.log].sort((a,b) => new Date(a.date)-new Date(b.date));
+  if (!sorted.length) { if (chart) { chart.destroy(); chart = null; } return; }
+
+  let run = 0;
+  const labels = [], data = [];
+  sorted.forEach(e => { run += parseFloat(e.amount)||0; labels.push(fmtDate(e.date)); data.push(run); });
+
+  if (chart) chart.destroy();
+  chart = new Chart(canvas, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Cumulative Savings', data, fill: true,
+          backgroundColor: 'rgba(82,183,136,0.14)', borderColor: '#52B788', borderWidth: 2.5,
+          pointBackgroundColor: '#2D6A4F', pointRadius: 4, tension: 0.4 },
+        ...(S.goal?.amount ? [{
+          label: 'Goal', data: Array(labels.length).fill(S.goal.amount),
+          borderColor: '#F4A261', borderDash: [6,4], borderWidth: 2, pointRadius: 0, fill: false
+        }] : [])
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom' },
+        tooltip: { callbacks: { label: ctx => fmt(ctx.raw) } }
+      },
+      scales: {
+        y: { beginAtZero: true, ticks: { callback: v => fmt(v) }, grid: { color: 'rgba(0,0,0,.05)' } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════
+// SAVE / LOAD
+// ═══════════════════════════════════════════
+function saveToFile() {
+  if (!S.goal) { alert('Set up a goal before saving.'); return; }
+  S.meta.lastSaved = new Date().toISOString();
+  const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  const safe = (S.goal.name || 'goal').replace(/[^a-z0-9]/gi, '-').toLowerCase();
+  a.href = url; a.download = `growsave-${safe}-${todayStr()}.json`;
+  a.click(); URL.revokeObjectURL(url); clean();
+}
+
+function triggerLoad() { document.getElementById('file-input').click(); }
+
+function loadFromFile(ev) {
+  const file = ev.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.version) throw new Error('Not a GrowSave file');
+      S = data;
+      S.income   = S.income   || [];
+      S.expenses = S.expenses || [];
+      S.log      = S.log      || [];
+      lastTreeState = null; isEditingGoal = false;
+      clean(); renderAll();
+    } catch (err) { alert('Could not load file: ' + err.message); }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+}
+
+// ═══════════════════════════════════════════
+// RENDER ALL
+// ═══════════════════════════════════════════
+function renderAll() {
+  if (!S.goal) { showWelcome(); return; }
+  showApp();
+  renderDashboard();
+  renderFinances();
+  renderLog();
+  document.getElementById('l-date').value = todayStr();
+  // Restore savings mode UI
+  setMode(savingsMode);
+}
+
+// ═══════════════════════════════════════════
+// DEFAULT DATA
+// ═══════════════════════════════════════════
+function initDefaults() {
+  S.income = [{ id: uid(), label: 'Primary Income', amount: 0, frequency: 'monthly' }];
+  S.expenses = [
+    { id: uid(), label: 'Rent / Mortgage',   amount: 0, frequency: 'monthly', icon: '🏠' },
+    { id: uid(), label: 'Groceries',         amount: 0, frequency: 'monthly', icon: '🛒' },
+    { id: uid(), label: 'Bills & Utilities', amount: 0, frequency: 'monthly', icon: '⚡' },
+    { id: uid(), label: 'Loan Payments',     amount: 0, frequency: 'monthly', icon: '🏦' },
+    { id: uid(), label: 'Transportation',    amount: 0, frequency: 'monthly', icon: '🚗' },
+    { id: uid(), label: 'Subscriptions',     amount: 0, frequency: 'monthly', icon: '📱' },
+    { id: uid(), label: 'Dining Out',        amount: 0, frequency: 'monthly', icon: '🍽️' },
+    { id: uid(), label: 'Entertainment',     amount: 0, frequency: 'monthly', icon: '🎉' }
+  ];
+}
+
+// ═══════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════
+function init() {
+  initDefaults();
+  document.getElementById('l-date').value = todayStr();
+  showWelcome();
+  window.addEventListener('beforeunload', e => { if (isDirty) { e.preventDefault(); e.returnValue = ''; } });
+}
+
+init();
+</script>
+</body>
+</html>
